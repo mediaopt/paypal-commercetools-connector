@@ -11,42 +11,34 @@
   </a><br>
 </p>
 
-This is a [connect application](https://marketplace.commercetools.com/) to integrate PayPal payment methods and package tracking into Commercetools. It follows the folder structure to ensure certification & deployment from commercetools connect team as stated [here](https://github.com/commercetools/connect-application-kit#readme).
+PayPal Complete Payments by PayPal for Composable Commerce and Checkout is a Checkout compatible [connect application](https://docs.commercetools.com/connect) to integrate PayPal payment methods and package tracking into commercetools. It follows the folder structure to ensure certification & deployment from commercetools connect team as stated [here](https://github.com/commercetools/connect-application-kit#readme).
 
-[PayPal commercetools connector](https://marketplace.commercetools.com/integration/paypal) is available in the commercetools marketplace.
+It is listed among the [commercetools technology partners](https://commercetools.com/technology-partners/paypal).
 
-The payments demo can be seen at https://poc-mediaopt2.frontend.site/.
+The payments demo can be seen at https://braintree-paypal-demo.mediao.pt/paypal/.
 
 ## Latest release notes
 
-Refer to the GitHub repository [release notes](https://github.com/mediaopt/paypal-commercetools-connector/releases) for the comprehensive list of connector releases and changelogs. The latest release tag is the same as the version of the connector available in the Commercetools Merchant Center.
+Refer to the GitHub repository [release notes](https://github.com/mediaopt/paypal-commercetools-connector/releases) for the comprehensive list of connector releases and changelogs. The latest release tag is the same as the version of the connector available in the commercetools Merchant Center.
 
 ## Release notification
 
 If you would like to be notified whenever a new certified version is released, please subscribe to the release event in this repository by clicking `Watch` -> `Custom` -> `Releases` -> `Apply`.
 
-## Integration
+## For Existing Users
 
-The connector consists of five applications.
+**ALL EXISTING FUNCTIONALITY OF EXTENSION, EVENTS AND CUSTOM APPLICATION MODULES IS PRESERVED UPON UPGRADE TO commercetools CHECKOUT COMPATIBLE EDITION.**
 
-Composable Commerce mode (backend-intended):
+The custom application works as before in the Composable Commerce mode, but supports only a limited set of settings in the Checkout mode (see [docs](docs/README.md#paypal-commercetools-custom-application)).
 
-- `paypal-commercetools-extension`: backend link between commercetools and PayPal
-- `paypal-commercetools-events`: syncs commercetools entities with PayPal events
-- `paypal-commercetools-custom-application`: allows to control some payment settings and frontend components design from merchant center
+### Using the connector without the Checkout mode
 
-commercetools Checkout mode:
+See [Using the connector without Checkout mode](#using-the-connector-without-checkout-mode).
 
-- `enabler`: frontend payment components
-- `processor`: backend-for-frontend for `enabler`
+### Using the [PayPal npm client](https://www.npmjs.com/package/paypal-commercetools-client)
 
-The modes are compatible with each other and intended to be shipped together. Checkout payments can be fine-tuned via the extension module beyond what Checkout itself permits, are updated by the events module when a relevant action happens on the PayPal side, and the Checkout components' design can be adjusted in the custom application.
+The client is discontinued. Its components are transferred to the `enabler` module of the Checkout compatible connector edition, with **limited backward compatibility**: merchants not using commercetools Checkout can still host these components themselves (called _legacy mode_ in this documentation), or use the [PayPal JS SDK](https://developer.paypal.com/sdk/js/) directly.
 
-See [docs/README.md](docs/README.md) for a detailed description of each application.
-
-An integration example is available on the [demo website](https://braintree-paypal-demo.mediao.pt/paypal).
-
-`enabler` replaces the discontinued [npm client](https://www.npmjs.com/package/paypal-commercetools-client). Merchants not using commercetools Checkout can still host its components themselves (called _legacy mode_ in this documentation), or use the [PayPal JS SDK](https://developer.paypal.com/sdk/js/) directly.
 Due to commercetools Checkout limitations, the following features are currently supported in legacy mode only:
 
 - vaulting a payment method without a payment ("pure vault")
@@ -56,6 +48,24 @@ Due to commercetools Checkout limitations, the following features are currently 
 If you want to use these features in commercetools Checkout, please open an issue.
 
 See [enabler/README.md](enabler/README.md) for how legacy mode differs from Checkout mode.
+
+#### Migrating to the Checkout compatible connector
+
+The `processor` module now provides the backend-for-frontend that was previously the merchant's responsibility, so the separate endpoint URLs of the npm client components are replaced with one link to the installed processor application. Please see [Checkout mode installation and configuration](#checkout-mode-installation-and-configuration) and the [demo website](https://braintree-paypal-demo.mediao.pt/paypal/) for implementation details.
+
+## Modes
+
+- **Composable Commerce mode** (`paypal-commercetools-extension`, `paypal-commercetools-events`, `paypal-commercetools-custom-application`):
+  your backend triggers PayPal calls by updating commercetools payments and customers, handled by an
+  [API Extension](https://docs.commercetools.com/api/projects/api-extensions); payment settings and the design of the
+  frontend components are controlled from the Merchant Center.
+- **Checkout mode** (all five modules, adding `processor` and `enabler`): the payment components run in
+  [commercetools Checkout](https://docs.commercetools.com/checkout/overview), and payments are managed afterwards through
+  the [Payment Intents API](https://docs.commercetools.com/checkout/payment-intents-api).
+
+The modes are compatible with each other and intended to be shipped together. Checkout payments can be fine-tuned via the extension module beyond what Checkout itself permits, are updated by the events module when a relevant action happens on the PayPal side, and the Checkout components' design can be adjusted in the custom application.
+
+How each module works: [docs](docs).
 
 ## Prerequisites
 
@@ -69,7 +79,7 @@ To use the connector you need to have the following:
 | project key   | CTP_PROJECT_KEY        | the key of your commercetools project                 |
 | client ID     | CTP_CLIENT_ID          | the ID of your commercetools API client               |
 | client secret | CTP_CLIENT_SECRET      | the secret of your commercetools API client           |
-| scope         | CTP_SCOPE              | the scope of your commercetools API client            |
+| scope         | CTP_SCOPE              | the scope of your commercetools API client; for Checkout, see [Required scopes](https://docs.commercetools.com/learning-implement-checkout/implement-commercetools-checkout/set-up-checkout#required-scopes) |
 
 - [PayPal business customer account](https://www.paypal.com/de/business/getting-started) and [API client](https://developer.paypal.com/api/rest/#link-getclientidandclientsecret) credentials,namely:
 
@@ -87,7 +97,7 @@ Optionally for sending PayPal Pay Upon Invoice custom emails please provide SMTP
 - SMTP_SENDER
 - SMTP_PASSWORD
 
-Additionally for checkout mode (`processor`), see [connect.yaml](connect.yaml) for the full list:
+Additionally for Checkout mode (`processor`), see [connect.yaml](connect.yaml) for the full list:
 
 | environmental variable | required | description                                                                                                 |
 | ---------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
@@ -106,7 +116,7 @@ If you already use custom types for commercetools payment, customer or payment_i
 
 ## Instructions
 
-### Merchant center application
+### Merchant Center application
 
 This step is required if the connector is deployed through the commercetools Merchant Center or through the commercetools Connect API.
 
@@ -116,7 +126,7 @@ This step is required if the connector is deployed through the commercetools Mer
 
 ### Deployment through commercetools
 
-The connector can be installed [directly from the commercetools marketplace](https://docs.commercetools.com/merchant-center/connect) or deployed from github repository via [commercetools Connect API](https://docs.commercetools.com/connect/).
+The connector can be installed [directly from the Merchant Center](https://docs.commercetools.com/merchant-center/connect) or deployed from the GitHub repository via [commercetools Connect API](https://docs.commercetools.com/connect/).
 
 ### Local running
 
@@ -143,7 +153,7 @@ To run the connector locally for test purposes:
 
 `docker-compose.yaml` overrides `CTP_JWKS_URL`, `CTP_JWT_ISSUER` (`https://issuer.com`) and `VITE_PROCESSOR_URL`, so their `.env` values are not used locally. See [processor/README.md](processor/README.md) for authentication details, including how to get a local JWT.
 
-In production the [Payment Intents API](https://docs.commercetools.com/checkout/payment-intents-api) is called on commercetools' own Checkout host, which forwards to the processor's `POST /operations/payment-intents/:id` route. Locally there's no Checkout host in front of the processor, so that route can be called directly for testing. Note, that on stage/production commercetools order is required to reach the intents API.
+In production the [Payment Intents API](https://docs.commercetools.com/checkout/payment-intents-api) is called on commercetools' own Checkout host, which forwards to the processor's `POST /operations/payment-intents/:id` route. Locally there's no Checkout host in front of the processor, so that route can be called directly for testing. Note that on stage/production a commercetools order is required to reach the Payment Intents API.
 
 ### Hosting externally
 
@@ -157,11 +167,11 @@ If you deploy the connector yourself (via the commercetools Connect API or other
 
 The `processor` is designed to be driven by the `enabler` only. The one part of its API meant to be triggered by the merchant is the [Payment Intents API](https://docs.commercetools.com/checkout/payment-intents-api) (`capturePayment`, `cancelPayment`, `refundPayment`), called on commercetools' own Checkout host (`checkout.<region>.commercetools.com/{projectKey}/payment-intents/{paymentId}`) — never on the processor directly. See [enabler/README.md](enabler/README.md#paypal-express-legal-review-requirement-paypal_redirect_on_approve) for how capture works after a PayPal Express review redirect.
 
-To use the commercetools Checkout compatible track (`processor`/`enabler`), create a checkout application in the [merchant center](https://docs.commercetools.com/checkout/overview#merchant-center-configuration). In the application payment integrations you can select this connector and configure the payment methods available. **Apart from Pay Upon Invoice and Venmo, the connector does not restrict which payment methods are offered to a buyer by country or currency — this is your responsibility to configure**, via a payment integration predicate, in the merchant center → checkout application → payment integration screen.
+To use the commercetools Checkout compatible track (`processor`/`enabler`), create a Checkout application in the [Merchant Center](https://docs.commercetools.com/checkout/overview#merchant-center-configuration). In the application payment integrations you can select this connector and configure the payment methods available. **Apart from Pay Upon Invoice and Venmo, the connector does not restrict which payment methods are offered to a buyer by country or currency — this is your responsibility to configure**, via a payment integration predicate, in the Merchant Center → Checkout application → payment integration screen.
 
 #### Payment methods and their restrictions
 
-| Category | Method                                   | checkout reference  | Recommended predicate                                                                                                                                                                                                                 |
+| Category | Method                                   | Checkout reference  | Recommended predicate                                                                                                                                                                                                                 |
 | -------- | ---------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Standard | PayPal                                   | `paypal`            | None needed                                                                                                                                                                                                                           |
 | Standard | Credit Card (`CardFields`)               | `card`              | None needed                                                                                                                                                                                                                           |
@@ -170,10 +180,18 @@ To use the commercetools Checkout compatible track (`processor`/`enabler`), crea
 | Standard | Credit Card button (`PayPalCreditCard`)² | *PayPalCreditCard*¹ | None needed                                                                                                                                                                                                                           |
 | Standard | All funding sources (`AllButtons`)       | *AllButtons*¹       | None needed                                                                                                                                                                                                                           |
 | Standard | Venmo                                    | *Venmo*¹            | `billingAddress.country = "US" and totalPrice.currencyCode = "USD"`                                                                                                                                                                   |
+| Standard | Apple Pay (`ApplePay`)                   | `applepay`          | None needed                                                                                                                                                                                                                           |
+| Standard | Google Pay (`GooglePay`)                 | `googlepay`         | None needed                                                                                                                                                                                                                           |
 | Express  | PayPal Buy Now (via the express builder) | `paypal`            | None needed                                                                                                                                                                                                                           |
 | Standard | Pay Upon Invoice                         | *PayUponInvoice*³   | `billingAddress.country = "DE" and totalPrice.currencyCode = "EUR"`                                                                                                                                                                   |
+| Local    | Bancontact (`Bancontact`)                | `bancontactcard`    | `billingAddress.country = "BE" and totalPrice.currencyCode = "EUR"`                                                                                                                                                                   |
+| Local    | BLIK (`Blik`)                            | `blik`              | `billingAddress.country = "PL" and totalPrice.currencyCode = "PLN"`                                                                                                                                                                   |
+| Local    | EPS (`Eps`)                              | `eps`               | `billingAddress.country = "AT" and totalPrice.currencyCode = "EUR"`                                                                                                                                                                   |
+| Local    | iDEAL (`Ideal`)                          | `ideal`             | `billingAddress.country = "NL" and totalPrice.currencyCode = "EUR"`                                                                                                                                                                   |
+| Local    | MyBank (`MyBank`)                        | *mybank*¹           | `billingAddress.country = "IT" and totalPrice.currencyCode = "EUR"`                                                                                                                                                                   |
+| Local    | Przelewy24 (`P24`)                       | `przelewy24`        | `billingAddress.country = "PL" and (totalPrice.currencyCode = "EUR" or totalPrice.currencyCode = "PLN")`                                                                                                                              |
 
-¹ Sepa, PayLater, PayPalCreditCard, AllButtons, and Venmo don't have a commercetools Checkout key yet, so no UI defaults are provided at the moment in merchant center. Some of these methods are supposed to be included in future commercetools releases and when the proper key will be available the merchant center reference will be set to match.
+¹ Sepa, PayLater, PayPalCreditCard, AllButtons, Venmo, and MyBank don't have a commercetools Checkout key yet, so no UI defaults are provided at the moment in the Merchant Center. Some of these methods are supposed to be included in future commercetools releases and when the proper key will be available the Merchant Center reference will be set to match.
 
 ² Only one of Credit Card (`CardFields`) and Credit Card button (`PayPalCreditCard`) can work at the same time, and PayPal officially recommends Credit Card (`CardFields`). If you require Credit Card button (`PayPalCreditCard`), please consult your PayPal manager.
 
@@ -183,7 +201,7 @@ Configure these via [payment integration predicates](https://docs.commercetools.
 
 PayPal Express asks the buyer for a delivery address only when the cart has a shipping address (at least its country). Without one, the cart is treated as digital goods only. See [enabler/README.md](enabler/README.md#delivery-address-and-digital-goods) for how to configure it.
 
-Venmo's browser/device support ([Safari on iOS or Chrome on Android; any browser on desktop](https://developer.paypal.com/v5/venmo/overview)) is the one exception the connector _does_ enforce itself, not something you need a predicate for — see `enabler/README.md`'s "Venmo eligibility is not enforced by the payment-method list" section for details.
+Venmo's browser/device support ([Safari on iOS or Chrome on Android; any browser on desktop](https://developer.paypal.com/v5/venmo/overview)) and Apple Pay's device/browser support are the exceptions the connector _does_ enforce itself, not something you need a predicate for — see `enabler/README.md`'s "Venmo eligibility is not enforced by the payment-method list" and [Apple Pay](enabler/README.md#apple-pay) sections for details.
 
 **A practical way to check which of PayPal buttons based methods are actually enabled for your PayPal account** is to temporarily add the `AllButtons` method to your payment integration with no predicate — PayPal's own SDK only ever renders funding sources it currently considers eligible for that account/currency, so whichever of Sepa/PayLater/PayPalCreditCard/Venmo/etc. actually show up there are the ones genuinely available; anything missing was already ineligible before any predicate could help. Keeping the payment integration accurate is your responsibility: leave out entirely any method you don't intend to accept, and use the recommended predicate above for any conditional method you do want to offer.
 
@@ -207,12 +225,7 @@ Feel free to contribute to the project by opening an issue.
 
 ## Additional information
 
-In the docs folder you can find:
-
-- description of each application included (README.md)
-- architecture of the connector (Architecture.pdf)
-- documented PayPal Commercetools API Postman collection (PayPal.md, paypal.postman_collection.json)
-- workflows folder with examples how to use the connector individually or together with PayPal client and commercetools frontend
+See the [docs](docs) folder for the description of each module and further documentation.
 
 ### Limited Support: Multiple Shipping Mode
 

@@ -1,22 +1,48 @@
-This connector has five applications:
+This folder describes how the connector works: its modules (this file), the architecture of the Composable Commerce
+mode ([Architecture.pdf](Architecture.pdf)), a [Postman collection](paypal.postman_collection.json) with its
+documentation ([PayPal.md](PayPal.md)) and [example workflows](workflows/README.md) for legacy mode.
+Installation and configuration: [README](../README.md). The configuration values of each module are declared in
+[connect.yaml](../connect.yaml).
 
-# paypal-commercetools-connector
+The connector consists of 5 main modules. `common-connect` is not a directly installable module, it contains the code
+used by other modules.
 
-- Endpoint /paypal-commercetools-extension
-  - this extension endpoint handles updates of payments of the type `paypal-payment-type` and customers of type `paypal-customer-type`.
-  - updates to the fields `createOrderRequest`, `captureOrderRequest`, etc. will be handled by calling the corresponding PayPal endpoint and returning the response in the corresponding custom fields (e.g. `createOrderResponse`)
-  - it should be called by the merchant's backend
-  - the docs provide a [Postman Collection](paypal.postman_collection.json) to illustrate the payment and customer update actions to use. The documentation for the collection can be found [here](PayPal.md).
-- Endpoint /paypal-webhooks
-  - this extension handles webhook messages from PayPal
-  - the messages will result in a status 200 response
-  - dependent on the webhook message type, payments, transactions and/or customer objects will be updated in commercetools
+# Composable Commerce mode
 
-# paypal-commercetools-custom-application
+This mode uses the following three modules. [Architecture.pdf](Architecture.pdf) shows its architecture.
 
-- this application provides a custom application in the commercetools Merchant Center
-- in checkout mode only a limited set of settings is supported, and the Checkout application and `processor` environment settings take priority over the custom application. Please open an issue if you are interested in any settings support not included yet.
-- the custom application creates a new entry in the merchant center menu where you can adjust certain settings for PayPal including
+## paypal-commercetools-extension
+
+**Triggered by:** a commercetools [API Extension](https://docs.commercetools.com/api/projects/api-extensions)
+(endpoint `/paypal-commercetools-extension`) on every update of a payment of the type `paypal-payment-type` or a
+customer of the type `paypal-customer-type`, and PayPal webhooks (endpoint `/paypal-webhooks`).
+
+**What it does:**
+
+- updates to the fields `createOrderRequest`, `captureOrderRequest`, etc. are handled by calling the corresponding
+  PayPal endpoint and returning the response in the corresponding custom fields (e.g. `createOrderResponse`)
+- it should be called by the merchant's backend
+- request examples: [Postman collection](paypal.postman_collection.json), documented in [PayPal.md](PayPal.md)
+- PayPal webhooks: answers with status 200 and, depending on the webhook message type, updates payments, transactions
+  and/or customers in commercetools
+
+## paypal-commercetools-events
+
+**Triggered by:** commercetools events.
+
+**What it does:**
+
+- when a parcel is created for an order which was paid with a PayPal integrated payment, the tracking information is
+  sent to PayPal (you can deactivate that feature by disabling the `sendTrackingToPayPal` flag in the custom object
+  (key: `settings`, container: `paypal-commercetools-connector`) or in the custom application)
+
+## paypal-commercetools-custom-application
+
+**Triggered by:** the merchant, through a new entry in the Merchant Center menu.
+
+**What it does:**
+
+- adjusts certain settings for PayPal, including
   - accepted payment methods
   - whether the intent should be capture or authorize
   - where to include the checkout buttons
@@ -24,25 +50,44 @@ This connector has five applications:
   - 3D secure settings
   - PayLater Messaging
   - RatePay
-- please create a custom application in the commercetools Merchant Center and use the following settings:
-  - name: PayPal - Partner Payment Panel
-  - URI-Path: paypal-payment-panel
-- when deploying the connect app, provide the Custom Application ID that is provided when you added the Custom Application in the Merchant Center
+- in Checkout mode only a limited set of settings is supported, and the Checkout application and `processor`
+  environment settings take priority over the custom application. Please open an issue if you are interested in any
+  settings support not included yet.
 
-# paypal-commercetools-events
+**Setup:** create a custom application in the commercetools Merchant Center with the following settings:
 
-- this application listenes to certain commercetools events:
-  - when a parcel is created for an order which was paid with a PayPal integrated payment, the tracking information will be sent to PayPal (you can deactivate that feature by diableing the `sendTrackingToPayPal` flag in the custom object (key: `settings`, container: `paypal-commercetools-connector`) or in the custom app)
+- name: PayPal - Partner Payment Panel
+- URI-Path: paypal-payment-panel
 
-# enabler
+When deploying the connect app, provide the Custom Application ID that is provided when you added the Custom
+Application in the Merchant Center.
 
-- frontend payment components for commercetools Checkout
-- built from the former [npm client](https://www.npmjs.com/package/paypal-commercetools-client) and the [workflows integration example](workflows/README.md), which are no longer supported
-- merchants not using commercetools Checkout can still host the components themselves (legacy mode)
-- see [enabler/README.md](../enabler/README.md) for the differences between legacy mode and Checkout mode and for [local development](../enabler/README.md#local-development)
+# Checkout mode
 
-# processor
+This mode uses all five modules: the three above and the following two.
+
+## processor
+
+**Triggered by:** the enabler from the buyer's browser, and the
+[Payment Intents API](https://docs.commercetools.com/checkout/payment-intents-api) through the commercetools Checkout
+host. Nothing else is meant to call it.
+
+**What it does:**
 
 - backend-for-frontend for `enabler`, which merchants previously had to build themselves
-- see [processor/README.md](../processor/README.md) for local development, required API scopes, endpoints and authentication
-- reached only through commercetools Checkout and the Payment Intents API, not called directly by the merchant
+- details: [processor/README.md](../processor/README.md) for local development, required API scopes, endpoints and
+  authentication
+
+## enabler
+
+**Triggered by:** commercetools Checkout, which loads it in the buyer's browser.
+
+**What it does:**
+
+- frontend payment components for commercetools Checkout
+- built from the former [npm client](https://www.npmjs.com/package/paypal-commercetools-client) and the
+  [workflows integration example](workflows/README.md), which are no longer supported
+- merchants not using commercetools Checkout can still host the components themselves (legacy mode), with limited
+  backward compatibility with the npm client
+- details: [enabler/README.md](../enabler/README.md) for the differences between legacy mode and Checkout mode and for
+  [local development](../enabler/README.md#local-development)

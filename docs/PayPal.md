@@ -1,13 +1,10 @@
-
-# commercetools
-
 # PayPal commercetools API Postman collection
 
 This Postman collection contains examples of requests and responses for most endpoints and commands of the PayPal extension for commercetools. The extension provides communication to PayPal based on commercetools infrastructure, so if relevant the relation between PayPal and commercetools entities is mentioned.
 
 For every command the smallest possible payload is given. Please find optional fields in the related official documentation.
 
-If relevant mapping between commercetools entities and PayPal entities is mentioned.
+The Payment Intents examples for the Checkout mode are in the collection's "Checkout" → "Payment Intents" folder.
 
 ## Disclaimer
 
@@ -15,7 +12,7 @@ This is not the official PayPal or commercetools documentation. Please see [here
 
 ## How to use
 
-**:warning: Be aware that postman automatically synchronizes environment variables (including your API client credentials) to your workspace if logged in.** **Use this collection only for development purposes and non-production projects.**
+**:warning: Be aware that Postman automatically synchronizes environment variables (including your API client credentials) to your workspace if logged in.** **Use this collection only for development purposes and non-production projects.**
 A running connector instance is required to utilize the communication between commercetools and PayPal.
 
 

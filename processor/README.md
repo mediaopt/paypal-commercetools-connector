@@ -1,6 +1,6 @@
 # processor
 
-Backend-for-frontend of the PayPal commercetools connector for commercetools Checkout, based on [commercetools Connect](https://docs.commercetools.com/connect). It is triggered by HTTP requests from the `enabler` (the Checkout UI): it fetches the corresponding cart and payment from commercetools, calls PayPal and syncs the result back to the commercetools payment.
+Backend-for-frontend of the PayPal Complete Payments by PayPal for Composable Commerce and Checkout connector for commercetools Checkout, based on [commercetools Connect](https://docs.commercetools.com/connect). It is triggered by HTTP requests from the `enabler` (the Checkout UI): it fetches the corresponding cart and payment from commercetools, calls PayPal and syncs the result back to the commercetools payment.
 
 The processor is not meant to be called by merchants directly. The only merchant-facing entry point is the [Payment Intents API](https://docs.commercetools.com/checkout/payment-intents-api), called on commercetools' own Checkout host, which forwards to this module (see the root [README.md](../README.md#checkout-mode-installation-and-configuration)).
 
@@ -27,7 +27,7 @@ Run the following commands in the `processor` folder. For running the processor 
 
 Copy `.env.template` to `.env` and fill in the values; `.env.template` documents every variable, including the JSON ones. `CTP_REGION` and `CTP_SCOPE` are required in addition to the full commercetools URLs, since `common-connect` builds its own commercetools client from them.
 
-The commercetools API client needs at least the following scopes (the health check, `GET /operations/status`, fails otherwise):
+The commercetools API client needs at least the following scopes (the health check, `GET /operations/status`, fails otherwise), see also the scopes [Checkout requires](https://docs.commercetools.com/learning-implement-checkout/implement-commercetools-checkout/set-up-checkout#required-scopes):
 
 - `manage_payments`
 - `view_sessions`
