@@ -1,7 +1,7 @@
 # enabler
 
-Frontend payment components for the PayPal commercetools connector, built against the
-commercetools Checkout `enabler`/`processor` pattern.
+Frontend payment components of the PayPal Complete Payments by PayPal for Composable Commerce and
+Checkout connector, built against the commercetools Checkout `enabler`/`processor` pattern.
 
 ## Background
 

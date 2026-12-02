@@ -7,7 +7,7 @@
   </a><br>
 </p>
 
-In this folder you can find simplified example workflows for the PayPal commercetools connector, which should be sufficient to reproduce demonstrated payments. For all details please refer to [Architecture.pdf](../Architecture.pdf). 
+In this folder you can find simplified example workflows for the PayPal commercetools connector in the Composable Commerce mode with the discontinued npm client (legacy mode), not for commercetools Checkout. They should be sufficient to reproduce demonstrated payments. For all details please refer to [Architecture.pdf](../Architecture.pdf). 
 
 Here we summarize the actual workflows for:
 1. using only the connector for the backend side implementation 
